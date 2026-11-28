@@ -719,7 +719,7 @@ wtr_graph(struct database *database, report_options_t options)
 
 	qsort(durations, days, sizeof(int), cmp_int);
 
-	int first = 0;
+	int first = -1;
 
 	for (int i = 0; i < days; i++) {
 		if (durations[i] >= minimum_reported_duration) {
@@ -728,20 +728,30 @@ wtr_graph(struct database *database, report_options_t options)
 		}
 	}
 
-	int median_index = first + ((days - first) / 2);
-	int median;
-
-	if ((days - first) % 2 == 1) {
-		median = durations[median_index];
+	int days_with_activity;
+	if (first < 0) {
+		days_with_activity = 0;
 	} else {
-		median = (durations[median_index] + durations[median_index -1]) / 2;
+		days_with_activity = days - first;
 	}
 
-	wprintf(L"    %d days with activity (out of %d)\n", days - first, days);
-	print_summary_duration(" MAX ", max, min, max);
-	print_summary_duration(" MED ", median, min, max);
-	print_summary_duration(" MIN ", min == INT_MAX ? 0 : min, min, max);
-	print_summary_duration("TOTAL", total, 0, 0);
+	wprintf(L"    %d days with activity (out of %d)\n", days_with_activity, days);
+
+	if (first >= 0) {
+		int median_index = first + ((days - first) / 2);
+		int median;
+
+		if ((days - first) % 2 == 1) {
+			median = durations[median_index];
+		} else {
+			median = (durations[median_index] + durations[median_index -1]) / 2;
+		}
+
+		print_summary_duration(" MAX ", max, min, max);
+		print_summary_duration(" MED ", median, min, max);
+		print_summary_duration(" MIN ", min == INT_MAX ? 0 : min, min, max);
+		print_summary_duration("TOTAL", total, 0, 0);
+	}
 
 	g_string_free(sql_filter, TRUE);
 	free(durations);
