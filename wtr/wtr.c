@@ -23,6 +23,8 @@
 
 int minimum_reported_duration = 300;
 
+static const char* TOTAL = "Total";
+
 static void
 print_duration(int duration)
 {
@@ -477,7 +479,7 @@ report_period(struct database *database, report_options_t options, time_t since,
 		wprintf(L"-");
 	}
 	wprintf(L"\n");
-	wprintf(wformat_string, "Total");
+	wprintf(wformat_string, TOTAL);
 	print_duration(data.total_duration);
 	wprintf(L"\n");
 
@@ -550,7 +552,7 @@ wtr_report(struct database *database, report_options_t options)
 		until = tomorrow;
 	}
 
-	int longest_name = database_longest_project_name(database);
+	int longest_name = MAX(database_longest_project_name(database), (int) strlen(TOTAL));
 	char *format_string;
 	if (asprintf(&format_string, "    %%-%ds ", longest_name) < 0) {
 		err(EXIT_FAILURE, "asprintf");
