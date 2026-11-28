@@ -1,5 +1,5 @@
 #include <sys/param.h>
-#if defined(__linux__)
+#ifdef __linux__
 	#include <sys/ioctl.h>
 #endif
 #include <sys/wait.h>
@@ -91,7 +91,7 @@ print_duration_color(int duration, int min, int max)
 		if (min == max) {
 			relative_ratio = 0.0;
 		} else {
-			relative_ratio = 1.0 - (float) (duration - min) / (max - min);
+			relative_ratio = 1.0 - ((float) (duration - min) / (max - min));
 		}
 		int red = (relative_ratio * (155 - 33)) + 33;
 		int green = (relative_ratio * (233 - 110)) + 110;
@@ -578,7 +578,7 @@ wtr_report(struct database *database, report_options_t options)
 int
 terminal_width(void)
 {
-#if defined(__linux__)
+#ifdef __linux__
 	struct winsize ws;
 	ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
 	return ws.ws_col;
@@ -671,7 +671,11 @@ wtr_graph(struct database *database, report_options_t options)
 
 	GString *sql_filter = graph_sql_filter(options);
 
-	int nweeks = 0;
+	if (until <= since) {
+		errx(EXIT_FAILURE, "the \"since\" date must be before the \"until\" date");
+	}
+
+	int nweeks = 1;
 	while (add_week(since, nweeks) < until) {
 		nweeks++;
 	}
