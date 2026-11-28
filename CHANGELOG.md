@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.1](https://github.com/smortex/wtr/tree/1.0.1) (2026-11-28)
+
+[Full Changelog](https://github.com/smortex/wtr/compare/1.0.0...1.0.1)
+
+**Fixed bugs:**
+
+- Fix output when all project names are short [\#133](https://github.com/smortex/wtr/pull/133) ([smortex](https://github.com/smortex))
+- Fix graph stats when no activity is recorded [\#132](https://github.com/smortex/wtr/pull/132) ([smortex](https://github.com/smortex))
+- Fix total duration in reports with skipped projects [\#131](https://github.com/smortex/wtr/pull/131) ([smortex](https://github.com/smortex))
+
+**Closed issues:**
+
+- Inconsistent "Total" when projects have a short recorded duration [\#130](https://github.com/smortex/wtr/issues/130)
+
 ## [1.0.0](https://github.com/smortex/wtr/tree/1.0.0) (2026-01-13)
 
 [Full Changelog](https://github.com/smortex/wtr/compare/321e9605047dc06f7ef6792961bd35c8300e644d...1.0.0)
