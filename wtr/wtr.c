@@ -1,5 +1,5 @@
 #include <sys/param.h>
-#if defined(__linux__)
+#ifdef __linux__
 	#include <sys/ioctl.h>
 #endif
 #include <sys/wait.h>
@@ -91,7 +91,7 @@ print_duration_color(int duration, int min, int max)
 		if (min == max) {
 			relative_ratio = 0.0;
 		} else {
-			relative_ratio = 1.0 - (float) (duration - min) / (max - min);
+			relative_ratio = 1.0 - ((float) (duration - min) / (max - min));
 		}
 		int red = (relative_ratio * (155 - 33)) + 33;
 		int green = (relative_ratio * (233 - 110)) + 110;
@@ -578,7 +578,7 @@ wtr_report(struct database *database, report_options_t options)
 int
 terminal_width(void)
 {
-#if defined(__linux__)
+#ifdef __linux__
 	struct winsize ws;
 	ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
 	return ws.ws_col;
@@ -671,7 +671,11 @@ wtr_graph(struct database *database, report_options_t options)
 
 	GString *sql_filter = graph_sql_filter(options);
 
-	int nweeks = 0;
+	if (until <= since) {
+		errx(EXIT_FAILURE, "the \"since\" date must be before the \"until\" date");
+	}
+
+	int nweeks = 1;
 	while (add_week(since, nweeks) < until) {
 		nweeks++;
 	}
@@ -719,7 +723,7 @@ wtr_graph(struct database *database, report_options_t options)
 
 	qsort(durations, days, sizeof(int), cmp_int);
 
-	int first = 0;
+	int first = -1;
 
 	for (int i = 0; i < days; i++) {
 		if (durations[i] >= minimum_reported_duration) {
@@ -728,20 +732,30 @@ wtr_graph(struct database *database, report_options_t options)
 		}
 	}
 
-	int median_index = first + ((days - first) / 2);
-	int median;
-
-	if ((days - first) % 2 == 1) {
-		median = durations[median_index];
+	int days_with_activity;
+	if (first < 0) {
+		days_with_activity = 0;
 	} else {
-		median = (durations[median_index] + durations[median_index -1]) / 2;
+		days_with_activity = days - first;
 	}
 
-	wprintf(L"    %d days with activity (out of %d)\n", days - first, days);
-	print_summary_duration(" MAX ", max, min, max);
-	print_summary_duration(" MED ", median, min, max);
-	print_summary_duration(" MIN ", min == INT_MAX ? 0 : min, min, max);
-	print_summary_duration("TOTAL", total, 0, 0);
+	wprintf(L"    %d days with activity (out of %d)\n", days_with_activity, days);
+
+	if (first >= 0) {
+		int median_index = first + ((days - first) / 2);
+		int median;
+
+		if ((days - first) % 2 == 1) {
+			median = durations[median_index];
+		} else {
+			median = (durations[median_index] + durations[median_index -1]) / 2;
+		}
+
+		print_summary_duration(" MAX ", max, min, max);
+		print_summary_duration(" MED ", median, min, max);
+		print_summary_duration(" MIN ", min == INT_MAX ? 0 : min, min, max);
+		print_summary_duration("TOTAL", total, 0, 0);
+	}
 
 	g_string_free(sql_filter, TRUE);
 	free(durations);
