@@ -17,10 +17,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - cc: gcc-14
-            cxx: g++-14
-          - cc: clang-18
-            cxx: clang++-18
+          - cc: gcc-15
+            cxx: g++-15
+          - cc: clang-21
+            cxx: clang++-21
     steps:
     - uses: actions/checkout@v3
     - name: Update apt repository
